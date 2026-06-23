@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>آلاء الرحمن - حصر الصفحات المحفوظة</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #1e293b;
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            direction: rtl;
+        }
+        .app-header {
+            background: linear-gradient(135deg, #0f4c3a, #1b5e20);
+            color: white;
+            padding: 18px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        .app-header .title-group { display: flex; flex-direction: column; }
+        .app-header h1 { font-size: 22px; font-weight: 700; letter-spacing: 1px; line-height: 1.2; }
+        .app-header .sub-title { font-size: 12px; opacity: 0.85; font-weight: 400; margin-top: 2px; }
+        .streak-badge {
+            background: #ff6f00;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 15px rgba(255, 111, 0, 0.4);
+            flex-shrink: 0;
+        }
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 1px solid #e9edf2;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #0f4c3a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .card-title .badge-count { font-size: 13px; background: #e8f5e9; padding: 2px 12px; border-radius: 30px; color: #1b5e20; }
+        .date-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .date-left { display: flex; align-items: center; gap: 12px; }
+        .day-name {
+            font-weight: 700;
+            font-size: 20px;
+            color: #1b5e20;
+            background: #e8f5e9;
+            padding: 4px 14px;
+            border-radius: 40px;
+            min-width: 70px;
+            text-align: center;
+            border: 1px solid #a5d6a7;
+        }
+        .date-left input[type="date"] {
+            background: white;
+            border: 1px solid #d0d8e0;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 16px;
+            font-family: inherit;
+            color: #0f4c3a;
+            font-weight: 600;
+            width: auto;
+            cursor: pointer;
+        }
+        .date-left input[type="date"]:focus { outline: 2px solid #2e7d32; border-color: transparent; }
+        .status-badge {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 30px;
+            background: #f1f5f9;
+        }
+        .status-badge.done { color: #2e7d32; background: #e8f5e9; }
+        .status-badge.pending { color: #c62828; background: #ffebee; }
+
+        .review-group {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #fafcfc;
+            position: relative;
+        }
+        .review-group .row { display: flex; gap: 12px; }
+        .review-group .row .field { flex: 1; }
+        .review-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+        .btn-icon {
+            background: transparent;
+            border: 1px solid #d0d8e0;
+            border-radius: 30px;
+            padding: 2px 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #475569;
+        }
+        .btn-icon:hover { background: #f1f5f9; }
+        .btn-icon.add { color: #2e7d32; border-color: #a5d6a7; }
+        .btn-icon.remove { color: #c62828; border-color: #ef9a9a; }
+        .btn-icon.remove:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .new-memorization-section {
+            background: #e8f5e9;
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 0 6px;
+            border: 2px dashed #a5d6a7;
+        }
+        .new-memorization-section .section-label { font-weight: 700; color: #1b5e20; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+        label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.2s;
+            background: white;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus { border-color: #2e7d32; outline: none; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15); }
+        textarea { resize: vertical; min-height: 50px; }
+
+        .total-summary {
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin: 12px 0 8px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 17px;
+            color: #0f4c3a;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 4px 8px rgba(27, 94, 32, 0.3);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2e7d32;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+        .btn-outline:active { background: #e8f5e9; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .stat-item { background: #f8fafc; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-item .value { font-size: 24px; font-weight: 800; color: #0f4c3a; }
+        .stat-item .label { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .progress-bar-bg { background: #e2e8f0; height: 14px; border-radius: 40px; overflow: hidden; margin: 8px 0 4px; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #2e7d32, #66bb6a); border-radius: 40px; width: 0%; transition: width 0.4s ease; }
+        .history-list { max-height: 220px; overflow-y: auto; }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .history-item:last-child { border: none; }
+        .history-item .day { font-weight: 600; color: #1e293b; }
+        .history-item .pages { background: #e8f5e9; padding: 2px 12px; border-radius: 40px; color: #1b5e20; font-weight: 700; }
+        .history-item .note-preview { color: #64748b; font-size: 13px; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .backup-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .backup-actions input[type="file"] { display: none; }
+        .footer-text { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 18px; }
+        .version-tag { font-size: 10px; opacity: 0.5; margin-top: 4px; }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .review-group .row { flex-direction: row; flex-wrap: wrap; }
+            .review-group .row .field { min-width: 40%; }
+            .date-selector { flex-direction: column; align-items: stretch; }
+            .date-left { flex-wrap: wrap; justify-content: center; }
+            .app-header { flex-wrap: wrap; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="title-group">
+            <h1>📖 آلاء الرحمن</h1>
+            <span class="sub-title">حصر الصفحات المحفوظة</span>
+            <span class="version-tag">الإصدار 2.0 (ثابت)</span>
+        </div>
+        <div class="streak-badge">
+            <span>🔥</span> <span id="streakCount">0</span>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="date-selector">
+            <div class="date-left">
+                <span class="day-name" id="dayNameDisplay">الأحد</span>
+                <input type="date" id="selectedDate">
+            </div>
+            <span class="status-badge" id="statusBadge">⚪ لم يسجل</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>🔄 خانات المراجعة (غير المتصلة)</span>
+            <span class="badge-count" id="reviewCountBadge">3</span>
+        </div>
+        <div id="reviewsContainer"></div>
+        <div style="display: flex; gap: 10px; margin: 6px 0 10px;">
+            <button class="btn-icon add" id="addReviewBtn" style="flex:1; padding: 8px;">➕ إضافة خانة مراجعة</button>
+        </div>
+
+        <div class="new-memorization-section">
+            <div class="section-label">✨ الحفظ الجديد (الذي تثبته لأول مرة)</div>
+            <div class="row" style="display:flex; gap:12px; flex-wrap:wrap;">
+                <div class="field" style="flex:1; min-width:100px;">
+                    <label>من صفحة</label>
+                    <input type="number" id="newFrom" min="1" max="604" placeholder="١" value="">
+                </div>
+                <div class="field" style="flex:1; min-width:100px;">
+                    <label>إلى صفحة</label>
+                    <input type="number" id="newTo" min="1" max="604" placeholder="١٠" value="">
+                </div>
+            </div>
+        </div>
+
+        <div class="total-summary">
+            <span>📊 إجمالي صفحات اليوم:</span>
+            <span id="totalPagesToday">0</span>
+        </div>
+
+        <div style="margin-top: 6px;">
+            <label>📝 ملاحظات عامة</label>
+            <textarea id="noteInput" placeholder="أي ملاحظات على المراجعة أو الحفظ اليوم..."></textarea>
+        </div>
+
+        <button class="btn-primary" id="saveBtn">💾 حفظ اليوم</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📊 التقييم والإنجاز</div>
+        <div class="stats-grid">
+            <div class="stat-item"><div class="value" id="totalPages">0</div><div class="label">إجمالي الصفحات</div></div>
+            <div class="stat-item"><div class="value" id="totalDays">0</div><div class="label">عدد الأيام</div></div>
+            <div class="stat-item"><div class="value" id="weeklyPages">0</div><div class="label">آخر ٧ أيام</div></div>
+            <div class="stat-item"><div class="value" id="avgDaily">0</div><div class="label">المعدل اليومي</div></div>
+        </div>
+        <div style="margin-top: 6px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span>نسبة الإنجاز</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🗓️ آخر ٧ أيام مسجلة</div>
+        <div class="history-list" id="historyList">
+            <div style="color: #94a3b8; text-align: center; padding: 10px;">لا توجد سجلات حتى الآن</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">💾 النسخ الاحتياطي</div>
+        <div class="backup-actions">
+            <button class="btn-outline" id="exportBtn">📤 تصدير (JSON)</button>
+            <button class="btn-outline" id="importBtn">📥 استيراد (JSON)</button>
+            <input type="file" id="fileInput" accept=".json">
+        </div>
+        <div style="font-size: 12px; color: #64748b; margin-top: 8px; text-align: center;">
+            * يتم حفظ البيانات تلقائياً في متصفحك.
+        </div>
+    </div>
+
+    <div class="footer-text">آلاء الرحمن - تابع حفظك وثبتها</div>
+
+    <script>
+        (function() {
+            // ============================================================
+            // 1. تعريف الإصدار لضمان التوافق (المفتاح السحري للثبات)
+            // ============================================================
+            const APP_VERSION = '2.0';
+            const STORAGE_KEY = 'quran_tracker_records';
+            const VERSION_KEY = 'quran_tracker_version';
+            const MAX_PAGES = 604;
+            let reviewCount = 3;
+
+            // ============================================================
+            // 2. دوال قراءة وكتابة البيانات مع آلية الترقية (Migration)
+            // ============================================================
+            function getRecords() {
+                try {
+                    // محاولة قراءة البيانات القديمة
+                    const data = localStorage.getItem(STORAGE_KEY);
+                    if (!data) return [];
+                    let records = JSON.parse(data);
+                    
+                    // التحقق من الإصدار المحفوظ
+                    const savedVersion = localStorage.getItem(VERSION_KEY);
+                    
+                    // لو مفيش إصدار محفوظ أو الإصدار أقدم من 2.0، نعمل ترقية للبيانات
+                    if (savedVersion !== APP_VERSION) {
+                        console.log('ترقية البيانات من الإصدار القديم إلى الإصدار الجديد...');
+                        records = records.map(record => {
+                            // تطبيع كل سجل (تحويل النطاق الواحد إلى مصفوفة)
+                            if (!record.reviews || !Array.isArray(record.reviews) || record.reviews.length === 0) {
+                                if (record.fromPage && record.toPage) {
+                                    record.reviews = [{ from: record.fromPage, to: record.toPage }];
+                                } else {
+                                    record.reviews = [{ from: 1, to: 10 }];
+                                }
+                            }
+                            // تنظيف الأرقام
+                            record.reviews = record.reviews.map(r => ({
+                                from: Math.min(MAX_PAGES, Math.max(1, parseInt(r.from) || 1)),
+                                to: Math.min(MAX_PAGES, Math.max(1, parseInt(r.to) || 10))
+                            }));
+                            // التأكد من from <= to
+                            record.reviews = record.reviews.map(r => {
+                                if (r.from > r.to) { let tmp = r.from; r.from = r.to; r.to = tmp; }
+                                return r;
+                            });
+                            if (!record.newFrom) record.newFrom = null;
+                            if (!record.newTo) record.newTo = null;
+                            
+                            // إعادة حساب العدد لو missing
+                            if (!record.pagesCount) {
+                                let total = 0;
+                                record.reviews.forEach(r => total += (r.to - r.from + 1));
+                                if (record.newFrom && record.newTo) total += (record.newTo - record.newFrom + 1);
+                                record.pagesCount = total;
+                            }
+                            return record;
+                        });
+                        // حفظ البيانات المحدثة وكتابة الإصدار الجديد
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                        localStorage.setItem(VERSION_KEY, APP_VERSION);
+                        console.log('تمت ترقية البيانات بنجاح إلى الإصدار', APP_VERSION);
+                    }
+                    return records;
+                } catch (e) {
+                    console.error('خطأ في قراءة البيانات، سيتم إعادة تهيئتها:', e);
+                    // لو حصل خطأ، نمسح البيانات ونبدأ من جديد
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.removeItem(VERSION_KEY);
+                    return [];
+                }
+            }
+
+            function saveRecords(records) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                    localStorage.setItem(VERSION_KEY, APP_VERSION);
+                } catch (e) {
+                    console.error('خطأ في حفظ البيانات:', e);
+                    alert('حدث خطأ في حفظ البيانات. تأكد من وجود مساحة كافية في المتصفح.');
+                }
+            }
+
+            // ============================================================
+            // 3. باقي دوال التطبيق (نفس الكود السابق ولكن مع استخدام getRecords الجديدة)
+            // ============================================================
+            function formatDate(date) {
+                const d = new Date(date);
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            function getArabicDay(dateStr) {
+                const d = new Date(dateStr + 'T00:00:00');
+                const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+                return days[d.getDay()];
+            }
+            function updateDayDisplay(dateStr) {
+                if (dateStr) document.getElementById('dayNameDisplay').textContent = getArabicDay(dateStr);
+            }
+
+            function calculateTodayTotal() {
+                let total = 0;
+                document.querySelectorAll('.review-group').forEach(group => {
+                    const from = parseInt(group.querySelector('.review-from')?.value) || 0;
+                    const to = parseInt(group.querySelector('.review-to')?.value) || 0;
+                    if (from > 0 && to > 0 && from <= to) total += (to - from + 1);
+                });
+                const nFrom = parseInt(document.getElementById('newFrom').value) || 0;
+                const nTo = parseInt(document.getElementById('newTo').value) || 0;
+                if (nFrom > 0 && nTo > 0 && nFrom <= nTo) total += (nTo - nFrom + 1);
+                return total;
+            }
+            function updateTotalDisplay() {
+                const total = calculateTodayTotal();
+                document.getElementById('totalPagesToday').textContent = total;
+                return total;
+            }
+
+            function renderReviews(count, savedReviews = null) {
+                const container = document.getElementById('reviewsContainer');
+                container.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const group = document.createElement('div');
+                    group.className = 'review-group';
+                    group.dataset.index = i;
+                    let fromVal = 1 + (i * 10), toVal = 10 + (i * 10);
+                    if (savedReviews && savedReviews[i]) {
+                        fromVal = savedReviews[i].from || 1;
+                        toVal = savedReviews[i].to || 10;
+                    }
+                    if (fromVal > MAX_PAGES) fromVal = MAX_PAGES;
+                    if (toVal > MAX_PAGES) toVal = MAX_PAGES;
+                    group.innerHTML = `
+                        <div class="row">
+                            <div class="field"><label>من صفحة</label><input type="number" class="review-from" min="1" max="${MAX_PAGES}" placeholder="١" value="${fromVal}"></div>
+                            <div class="field"><label>إلى صفحة</label><input type="number" class="review-to" min="1" max="${MAX_PAGES}" placeholder="١٠" value="${toVal}"></div>
+                        </div>
+                        <div class="review-actions"><button class="btn-icon remove" data-index="${i}" ${count <= 1 ? 'disabled' : ''}>✖ إزالة</button></div>
+                    `;
+                    container.appendChild(group);
+                }
+                document.getElementById('reviewCountBadge').textContent = count;
+
+                document.querySelectorAll('.review-group .remove').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        if (reviewCount <= 1) return;
+                        const groups = document.querySelectorAll('.review-group');
+                        if (groups.length > 1) {
+                            const idx = parseInt(this.dataset.index);
+                            groups[idx].remove();
+                            reviewCount--;
+                            document.getElementById('reviewCountBadge').textContent = reviewCount;
+                            document.querySelectorAll('.review-group').forEach((g, i) => {
+                                g.dataset.index = i;
+                                const rmBtn = g.querySelector('.remove');
+                                if (rmBtn) rmBtn.dataset.index = i;
+                            });
+                            document.querySelectorAll('.review-group .remove').forEach(b => {
+                                b.disabled = (document.querySelectorAll('.review-group').length <= 1);
+                            });
+                            updateTotalDisplay();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.review-group input').forEach(inp => {
+                    inp.addEventListener('input', updateTotalDisplay);
+                    inp.addEventListener('change', updateTotalDisplay);
+                });
+                document.getElementById('newFrom').addEventListener('input', updateTotalDisplay);
+                document.getElementById('newTo').addEventListener('input', updateTotalDisplay);
+                updateTotalDisplay();
+            }
+
+            function loadSelectedDate() {
+                try {
+                    const selectedDate = document.getElementById('selectedDate').value;
+                    if (!selectedDate) return;
+                    updateDayDisplay(selectedDate);
+                    const records = getRecords();
+                    const record = records.find(r => r.date === selectedDate);
+
+                    if (record) {
+                        const reviews = record.reviews || [{ from: 1, to: 10 }];
+                        reviewCount = Math.max(1, reviews.length);
+                        renderReviews(reviewCount, reviews);
+                        document.getElementById('newFrom').value = record.newFrom || '';
+                        document.getElementById('newTo').value = record.newTo || '';
+                        document.getElementById('noteInput').value = record.note || '';
+                        document.getElementById('statusBadge').textContent = '✅ مسجل';
+                        document.getElementById('statusBadge').className = 'status-badge done';
+                    } else {
+                        reviewCount = 3;
+                        renderReviews(3, null);
+                        document.getElementById('newFrom').value = '';
+                        document.getElementById('newTo').value = '';
+                        document.getElementById('noteInput').value = '';
+                        document.getElementById('statusBadge').textContent = '⚪ لم يسجل';
+                        document.getElementById('statusBadge').className = 'status-badge pending';
+                    }
+                    updateStatsAndUI();
+                    updateTotalDisplay();
+                } catch (e) {
+                    console.error(e);
+                    alert('حدث خطأ بسيط، لكن التطبيق سيعمل. حاول تحديث الصفحة.');
+                }
+            }
+
+            function handleSave() {
+                try {
+                    const date = document.getElementById('selectedDate').value;
+                    if (!date) { alert('يرجى اختيار التاريخ'); return; }
+
+                    const reviewGroups = document.querySelectorAll('.review-group');
+                    let reviews = [];
+                    let valid = true;
+                    reviewGroups.forEach(group => {
+                        const from = parseInt(group.querySelector('.review-from').value);
+                        const to = parseInt(group.querySelector('.review-to').value);
+                        if (!isNaN(from) && !isNaN(to) && from >= 1 && to <= MAX_PAGES && from <= to) {
+                            reviews.push({ from, to });
+                        } else if (from > 0 || to > 0) {
+                            valid = false;
+                        }
+                    });
+
+                    const nFrom = parseInt(document.getElementById('newFrom').value);
+                    const nTo = parseInt(document.getElementById('newTo').value);
+                    let newFromVal = null, newToVal = null;
+                    if (!isNaN(nFrom) && !isNaN(nTo) && nFrom >= 1 && nTo <= MAX_PAGES && nFrom <= nTo) {
+                        newFromVal = nFrom;
+                        newToVal = nTo;
+                    } else if (document.getElementById('newFrom').value !== '' || document.getElementById('newTo').value !== '') {
+                        valid = false;
+                    }
+
+                    if (!valid || reviews.length === 0) {
+                        alert('⚠️ تأكد من صحة الأرقام في خانات المراجعة (من ١ إلى ٦٠٤).');
+                        return;
+                    }
+
+                    let totalPages = 0;
+                    reviews.forEach(r => totalPages += (r.to - r.from + 1));
+                    if (newFromVal && newToVal) totalPages += (newToVal - newFromVal + 1);
+
+                    let records = getRecords();
+                    records = records.filter(r => r.date !== date);
+                    records.push({
+                        date, day: getArabicDay(date), reviews,
+                        newFrom: newFromVal, newTo: newToVal,
+                        pagesCount: totalPages,
+                        note: document.getElementById('noteInput').value.trim()
+                    });
+                    records.sort((a, b) => b.date.localeCompare(a.date));
+                    saveRecords(records);
+
+                    loadSelectedDate();
+                    const btn = document.getElementById('saveBtn');
+                    btn.textContent = '✅ تم الحفظ!';
+                    btn.style.background = 'linear-gradient(135deg, #2e7d32, #43a047)';
+                    setTimeout(() => { btn.textContent = '💾 حفظ اليوم'; btn.style.background = ''; }, 1200);
+                } catch (e) {
+                    alert('حدث خطأ أثناء الحفظ: ' + e.message);
+                    console.error(e);
+                }
+            }
+
+            function updateStatsAndUI() {
+                try {
+                    const records = getRecords();
+                    if (!records.length) {
+                        document.getElementById('totalPages').textContent = '0';
+                        document.getElementById('totalDays').textContent = '0';
+                        document.getElementById('weeklyPages').textContent = '0';
+                        document.getElementById('avgDaily').textContent = '0';
+                        document.getElementById('progressFill').style.width = '0%';
+                        document.getElementById('progressPercent').textContent = '0%';
+                        document.getElementById('streakCount').textContent = '0';
+                        document.getElementById('historyList').innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 10px;">لا توجد سجلات حتى الآن</div>';
+                        return;
+                    }
+
+                    let totalPages = records.reduce((sum, r) => sum + (r.pagesCount || 0), 0);
+                    const totalDays = records.length;
+
+                    const today = new Date();
+                    const weekAgo = new Date(today);
+                    weekAgo.setDate(today.getDate() - 7);
+                    const weekAgoStr = formatDate(weekAgo);
+                    let weeklySum = records.reduce((sum, r) => r.date >= weekAgoStr ? sum + (r.pagesCount || 0) : sum, 0);
+
+                    const avg = totalDays > 0 ? (totalPages / totalDays) : 0;
+                    const progress = Math.min((totalPages / MAX_PAGES) * 100, 100);
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+
+                    const recordDates = new Set(records.map(r => r.date));
+                    let streak = 0;
+                    const checkDate = new Date();
+                    while (true) {
+                        const dateStr = formatDate(checkDate);
+                        if (recordDates.has(dateStr)) { streak++; checkDate.setDate(checkDate.getDate() - 1); } else break;
+                    }
+
+                    document.getElementById('totalPages').textContent = totalPages;
+                    document.getElementById('totalDays').textContent = totalDays;
+                    document.getElementById('weeklyPages').textContent = weeklySum;
+                    document.getElementById('avgDaily').textContent = avg.toFixed(1);
+                    document.getElementById('streakCount').textContent = streak;
+
+                    const latest = records.slice(0, 7);
+                    let html = '';
+                    latest.forEach(r => {
+                        let ranges = r.reviews.map(rev => `${rev.from}→${rev.to}`).join('، ');
+                        let newPart = (r.newFrom && r.newTo) ? ` | جديد: ${r.newFrom}→${r.newTo}` : '';
+                        const notePreview = r.note ? r.note.substring(0, 20) + (r.note.length > 20 ? '...' : '') : '';
+                        html += `<div class="history-item">
+                            <div><span class="day">${r.day}</span><span style="font-size:13px; color:#64748b; margin-right:6px;">${r.date}</span></div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                                ${notePreview ? `<span class="note-preview" title="${r.note}">📝</span>` : ''}
+                                <span class="pages">${ranges}${newPart} (${r.pagesCount})</span>
+                            </div>
+                        </div>`;
+                    });
+                    document.getElementById('historyList').innerHTML = html;
+                } catch (e) {
+                    console.error('خطأ في الإحصائيات:', e);
+                }
+            }
+
+            function exportBackup() {
+                const records = getRecords();
+                if (!records.length) { alert('⚠️ لا توجد بيانات.'); return; }
+                const json = JSON.stringify(records, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `alaa_rahman_backup_${formatDate(new Date())}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function importBackup(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (!Array.isArray(imported) || !imported.length || !imported[0].date) throw new Error('تنسيق غير صحيح');
+                        if (!confirm(`سيتم استبدال البيانات الحالية (${getRecords().length} سجل) بالمستوردة (${imported.length} سجل).`)) return;
+                        // نمرر البيانات على دالة الترقية قبل الحفظ
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+                        localStorage.removeItem(VERSION_KEY); // نشيل الإصدار عشان نضطر نعيد الترقية
+                        saveRecords(getRecords()); // هنادي getRecords عشان تعيد الترقية وتحفظ الإصدار الجديد
+                        loadSelectedDate();
+                        alert('✅ تم الاستيراد بنجاح!');
+                    } catch (err) { alert('❌ خطأ في الملف.'); }
+                };
+                reader.readAsText(file);
+            }
+
+            // ============================================================
+            // 4. التهيئة النهائية
+            // ============================================================
+            function init() {
+                try {
+                    const today = new Date();
+                    const todayStr = formatDate(today);
+                    const dateInput = document.getElementById('selectedDate');
+                    dateInput.value = todayStr;
+                    dateInput.max = todayStr;
+                    updateDayDisplay(todayStr);
+                    loadSelectedDate();
+
+                    document.getElementById('saveBtn').addEventListener('click', handleSave);
+                    dateInput.addEventListener('change', loadSelectedDate);
+
+                    document.getElementById('addReviewBtn').addEventListener('click', () => {
+                        if (reviewCount >= 10) { alert('يمكنك إضافة حتى ١٠ خانات مراجعة.'); return; }
+                        reviewCount++;
+                        const groups = document.querySelectorAll('.review-group');
+                        let currentReviews = [];
+                        groups.forEach(g => {
+                            const f = parseInt(g.querySelector('.review-from').value) || 1;
+                            const t = parseInt(g.querySelector('.review-to').value) || 10;
+                            currentReviews.push({ from: Math.min(f, MAX_PAGES), to: Math.min(t, MAX_PAGES) });
+                        });
+                        currentReviews.push({ from: 1, to: 10 });
+                        renderReviews(reviewCount, currentReviews);
+                        updateTotalDisplay();
+                    });
+
+                    document.getElementById('exportBtn').addEventListener('click', exportBackup);
+                    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+                    document.getElementById('fileInput').addEventListener('change', (e) => {
+                        if (e.target.files.length > 0) {
+                            importBackup(e.target.files[0]);
+                            e.target.value = '';
+                        }
+                    });
+                } catch (e) {
+                    alert('خطأ في بدء التطبيق: ' + e.message);
+                    console.error(e);
+                }
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
